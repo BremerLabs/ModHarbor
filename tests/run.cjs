@@ -1,0 +1,14 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {spawnSync} = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const scripts = fs.readdirSync(root,{recursive:true}).filter(file => file.endsWith('.js') && !file.split(path.sep).includes('node_modules'));
+for (const file of scripts) new vm.Script(fs.readFileSync(path.join(root,file),'utf8'),{filename:file});
+console.log('Syntax OK:', scripts.length, 'JavaScript-Dateien');
+const suites = fs.readdirSync(__dirname).filter(n=>n.endsWith('.cjs') && n !== 'run.cjs').sort();
+if (!suites.length) throw Error('Tests fehlen');
+const result = spawnSync(process.execPath,['--test','--test-concurrency=2','--test-timeout=90000',...suites],{cwd:__dirname,stdio:'inherit'});
+if(result.error) throw result.error;
+process.exitCode = result.status ?? 1;

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ModHarbor</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/modern-theme.css">
+  <script src="src/config-values.js" defer></script>
+  <script src="src/config-language.js" defer></script>
+  <script src="src/guide.js" defer></script>
+  <script src="src/requirements-readiness.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Hauptnavigation">
+      <a class="brand" href="#library" aria-label="ModHarbor Startseite"><span class="brand-mark" aria-hidden="true">m<span></span></span><span>Mod<span class="brand-light">Harbor</span><small>MODS · KARTEN · FREUNDE</small></span></a>
+      <div class="workspace"><span class="workspace-avatar">P</span><span>Privater Spielraum<small>Für dich und deine Freunde</small></span><span class="status-dot" title="Lokale Anwendung"></span></div>
+      <span class="nav-label">ENTDECKEN</span>
+      <nav id="nav-main"></nav>
+      <div class="sidebar-games"><span class="nav-label">DEINE SPIELE</span><div id="nav-games"></div></div>
+      <div class="sidebar-bottom"><button class="nav-button" data-view="settings"><span data-icon="settings"></span>Einstellungen</button><button class="nav-button" data-view="legal"><span data-icon="info"></span>Quellen &amp; Rechtliches</button><div class="build-info"><span class="tiny-logo">m</span><span>Alpha <b id="app-version">0.1.92</b><small>Open Source</small></span></div></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div id="breadcrumb" class="breadcrumb">Spielbibliothek</div><div class="topbar-right"><div id="page-tools" class="page-tools" hidden></div><button id="guide-toggle" class="button secondary compact" aria-pressed="false">Geführter Modus</button><span class="private-badge"><span class="status-dot"></span> PRIVATER TESTBETRIEB</span><button id="refresh-button" class="icon-button" title="Daten aktualisieren" aria-label="Daten aktualisieren" data-icon="refresh"></button><span class="user-avatar" title="Lokales Profil">DU</span></div></header>
+      <section id="guide-panel" class="guide-panel" aria-label="Geführte Navigation" hidden></section>
+      <div id="bridge-warning" class="notice warning" hidden>Die Desktop-Verbindung ist nicht verfügbar. Bitte starte ModHarbor über die ausführbare Anwendung.</div>
+      <main id="content" tabindex="-1"><div class="empty-state"><div class="loading-spinner"></div><h2>Dein Spielraum wird geöffnet</h2><p>Profile und Einstellungen werden geladen.</p></div></main>
+      <footer class="app-footer"><span><span class="status-dot"></span><span id="footer-status">Bereit für deine nächste Runde</span></span><span id="footer-detail">Dateien werden vor der Installation geprüft</span></footer>
+    </div>
+  </div>
+  <section id="progress-panel" class="progress-panel" aria-live="polite" hidden><span class="loading-spinner small"></span><div><strong id="progress-message">Wird verarbeitet …</strong><progress id="progress-value" max="100"></progress></div><span id="progress-percent"></span></section>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <dialog id="modal"><div id="modal-content"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#285269"/><stop offset="1" stop-color="#efae65"/></linearGradient>
+ <pattern id="panel" width="32" height="24" patternUnits="userSpaceOnUse"><path fill="#f3a347" d="M3 2h24v13H3z"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v360H0z"/>
+<circle cx="466" cy="122" r="73" fill="#ffda91"/>
+<path fill="#626675" d="M0 220l84-102 44 18 42 46 106-125 149 161 142-72 73 42v172H0"/>
+<path fill="#283944" d="M0 272l101-74 23-110h34l15 103 34 15 13-168h35l13 181 80-50v88l94-55v87l106-94v48l92-38v155H0"/>
+<path fill="#f4a64b" d="M122 95h38v10h-38zm96-40h40v15h-40zM0 287h187l72-40h147v14H261l-72 41H0z"/>
+<path fill="url(#panel)" d="M13 230h91v47H13zm271-12h57v26h-57zm177 31h75v27h-75z"/>
+<path fill="#13202a" d="M0 331h267l118-55h255v84H0z"/>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "version": "2.1.7",
+  "source": "https://github.com/syncthing/syncthing/releases/tag/v2.1.7",
+  "windows": {
+    "file": "syncthing.exe",
+    "sha256": "cd9aea20afda2b9bdba5aff2e6ac964ed5c2e741ed4ceb48ad9e1be096ca7891"
+  },
+  "qaLinux": {
+    "sha256": "f5c12679f2bad1b5eff619ba7b04ead1a457e439a1e55dc640d4d8995d7f4dbd"
+  }
+}

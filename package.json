@@ -1,0 +1,21 @@
+{
+  "name": "modharbor",
+  "version": "0.1.92",
+  "private": true,
+  "description": "ModHarbor – Mod-Launcher für Windows mit Spielprofilen und Diagnose",
+  "author": "BremerLabs",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "dependencies": {
+    "@xmldom/xmldom": "0.8.15",
+    "adm-zip": "0.6.1",
+    "node-unrar-js": "2.0.2"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run.cjs"
+  },
+  "devDependencies": {
+    "electron": "44.9.2"
+  }
+}

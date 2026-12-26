@@ -1,0 +1,53 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const AdmZip=require('../node_modules/adm-zip');
+const {Installer}=require('../src/installer');
+const {FalloutWizard}=require('../src/fallout-wizard');
+const {Profiles}=require('../src/profiles');
+
+(async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'mh-fomod-change-'));
+ try{
+  const archive=path.join(root,'fixture.zip'),zip=new AdmZip();
+  zip.addFile('fomod/ModuleConfig.xml',Buffer.from('<config><moduleName>Test</moduleName><installSteps order="Explicit"><installStep name="Option"><optionalFileGroups order="Explicit"><group name="Variante" type="SelectExactlyOne"><plugins order="Explicit"><plugin name="A"><files><file source="A.txt" destination="Scripts/A.txt"/><file source="A.ini" destination="Scripts/A.ini"/></files></plugin><plugin name="B"><files><file source="B.txt" destination="Scripts/A.txt"/><file source="B.ini" destination="Scripts/B.ini"/></files></plugin></plugins></group></optionalFileGroups></installStep></installSteps></config>'));
+  zip.addFile('A.txt',Buffer.from('alte Auswahl'));zip.addFile('B.txt',Buffer.from('neue Auswahl'));zip.addFile('A.ini',Buffer.from('alt=1'));zip.addFile('B.ini',Buffer.from('neu=1'));zip.writeZip(archive);
+  const hash=crypto.createHash('sha256').update(await fs.readFile(archive)).digest('hex');
+  const profiles=new Profiles(root),profile=await profiles.create({gameId:'fallout4',name:'Test'});
+  const installer=new Installer({dataDir:root,scanner:async()=>({status:'no-threat-detected'}),getGame:()=>({})});
+  const item={id:'fomod-test',source:'local',gameId:'fallout4',name:'FOMOD-Test'},version={id:'1',version:'1',fileName:'fixture.zip',hashes:{sha256:hash}};
+  const options={profile,filePath:archive,fileName:'fixture.zip'};
+  const first=await installer.importArchive({...options,metadata:{item,version,fomod:{choices:{s0g0:['s0g0p0']},context:{files:{}}}}});
+  await profiles.update(profile.id,{mods:[first]});
+  assert.equal((await fs.readFile(path.join(profiles.root(profile.id),'Data','Scripts','A.txt'))).toString(),'alte Auswahl');
+  const receipt={id:'download-'+crypto.randomUUID(),gameId:'fallout4',profileId:profile.id,sha256:hash,fileName:'fixture.zip',source:'local',projectId:item.id};
+  const wizard=new FalloutWizard({profiles,downloads:{list:async()=>[receipt],file:async()=>archive},game:()=>({})});
+  wizard.context=async()=>({files:{}});
+  const start=await wizard.begin(receipt.id,profile.id,{modId:first.id});
+  assert.deepEqual(start.currentChoices,{s0g0:['s0g0p0']});
+  assert.deepEqual(start.changes,{add:[],remove:[],replace:[],keep:2});
+  const next=await wizard.preview(start.token,{s0g0:['s0g0p1']});
+  assert.deepEqual(next.changes.add,['Data/Scripts/B.ini']);
+  assert.deepEqual(next.changes.remove,['Data/Scripts/A.ini']);
+  assert.deepEqual(next.changes.replace,['Data/Scripts/A.txt']);
+  const selected=await wizard.consume(start.token,{s0g0:['s0g0p1']});assert.equal(selected.modId,first.id);
+  const oldConfig=path.join(profiles.root(profile.id),'Data','Scripts','A.ini');await fs.writeFile(oldConfig,'persönlich=1');
+  await assert.rejects(installer.importArchive({...options,metadata:{item,version,fomod:selected.fomod,allowUnmodifiedConfigRemoval:true}}),/verändert/);
+  assert.equal((await fs.readFile(oldConfig)).toString(),'persönlich=1');
+  await fs.writeFile(oldConfig,'alt=1');
+  const second=await installer.importArchive({...options,metadata:{item,version,fomod:selected.fomod,allowUnmodifiedConfigRemoval:true}});
+  assert.equal(second.id,first.id);assert.deepEqual(second.fomodSelection.choices,{s0g0:['s0g0p1']});
+  assert.equal((await fs.readFile(path.join(profiles.root(profile.id),'Data','Scripts','A.txt'))).toString(),'neue Auswahl');
+  assert.equal(await fs.stat(oldConfig).catch(()=>null),null);
+  assert.equal((await fs.readFile(path.join(profiles.root(profile.id),'Data','Scripts','B.ini'))).toString(),'neu=1');
+  const game=path.join(root,'game');await fs.mkdir(path.join(game,'Data'),{recursive:true});await fs.writeFile(path.join(game,'Data','Old.esp'),'old');
+  const contextWizard=new FalloutWizard({profiles,downloads:{},game:()=>({id:'fallout4',folder:game})});
+  const contextProfile={...profile,mods:[{id:'old-mod',enabled:true,files:[{path:'Data/Old.esp'}]}]};
+  assert.equal((await contextWizard.context(contextProfile)).files['old.esp'],'Active');
+  assert.equal((await contextWizard.context(contextProfile,'old-mod')).files['old.esp'],undefined);
+  console.log('FOMOD saved choices, preview and replacement passed');
+ }finally{await fs.rm(root,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exitCode=1;});

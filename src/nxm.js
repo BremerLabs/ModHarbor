@@ -1,0 +1,4 @@
+'use strict';
+const {registry}=require('./games');
+function parseNxm(value){let u;try{u=new URL(value);}catch{throw new Error('Ungültiger Nexus-Downloadlink.');}const m=u.pathname.match(/^\/mods\/(\d{1,12})\/files\/(\d{1,12})\/?$/);const matches=registry.list().filter(g=>g.bindings.nexus===u.hostname);const gameId=matches.length===1?matches[0].id:null;if(u.protocol!=='nxm:'||!m||!gameId||u.username||u.password)throw new Error('Dieser Nexus-Link gehört zu keinem unterstützten Spiel.');const key=u.searchParams.get('key'),expires=u.searchParams.get('expires');if(!key||key.length>1000||!expires||!/^\d{1,15}$/.test(expires)||Number(expires)*1000<Date.now())throw new Error('Der Nexus-Downloadlink fehlt oder ist abgelaufen. Bitte auf der Webseite neu erzeugen.');return{gameId,domain:u.hostname,modId:m[1],fileId:m[2],key,expires};}
+module.exports={parseNxm};
